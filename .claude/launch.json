@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "WebSocket Server",
+      "runtimeExecutable": "/Users/eunjeelee/.bun/bin/bun",
+      "runtimeArgs": ["run", "/Users/eunjeelee/Downloads/cursor-talk-to-figma-mcp-main/src/socket.ts"],
+      "port": 3055
+    },
+    {
+      "name": "MCP Server (stdio)",
+      "runtimeExecutable": "/Users/eunjeelee/.bun/bin/bun",
+      "runtimeArgs": ["run", "/Users/eunjeelee/Downloads/cursor-talk-to-figma-mcp-main/dist/server.js"],
+      "port": 3056
+    }
+    ,{
+      "name": "tab-preview",
+      "runtimeExecutable": "/Users/eunjeelee/.bun/bin/bun",
+      "runtimeArgs": ["run", "/Users/eunjeelee/Downloads/claude-figma/server.ts"],
+      "port": 3030
+    }
+  ]
+}

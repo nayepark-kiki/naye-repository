@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__48bd4ba8-62d1-40f3-b3c6-c9922ba824ca__use_figma",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(/Users/eunjeelee/.bun/bin/bun run:*)",
+      "Bash(/Users/eunjeelee/.bun/bin/bun install:*)",
+      "mcp__48bd4ba8-62d1-40f3-b3c6-c9922ba824ca__create_new_file",
+      "Bash(curl -s http://127.0.0.1:3845/mcp --max-time 5)",
+      "Bash(find ~/.claude -name *.json -type f)",
+      "Bash(grep -r \"figma\" ~/.claude/settings*.json ~/.claude/config*.json ~/.claude/mcp*.json)",
+      "Bash(find ~/Library/Application Support -path *figma* -name *.json)",
+      "Bash(find ~/Library/Application Support -path *claude* -name *.json)",
+      "Bash(find ~/Library -maxdepth 4 -iname *figma* -type d)",
+      "Bash(curl -s http://127.0.0.1:3845/mcp -X POST -H \"Content-Type: application/json\" -d '{\"\"jsonrpc\"\":\"\"2.0\"\",\"\"method\"\":\"\"tools/call\"\",\"\"params\"\":{\"\"name\"\":\"\"whoami\"\",\"\"arguments\"\":{}},\"\"id\"\":1}' --max-time 5)",
+      "Bash(find '/Users/eunjeelee/Library/Application Support/Figma' -name *.json -type f)",
+      "Bash(while lsof:*)",
+      "Bash(do echo:*)",
+      "Bash(done)",
+      "Bash(find ~ -maxdepth 5 -path *mcp* -name *token* -o -path *mcp* -name *auth* -o -path *mcp* -name *oauth* -o -path *mcp* -name *session* -o -path *mcp* -name *credential*)",
+      "Read(//Users/eunjeelee/.bun/bin/**)",
+      "Bash(/Users/eunjeelee/.bun/bin/bun --version)",
+      "Bash(fc-query ~/Library/Fonts/Pretendard-Medium.ttf)",
+      "Bash(python3 -c \":*)",
+      "Bash(mdls ~/Library/Fonts/Pretendard-Medium.ttf)",
+      "Bash(osascript -e ':*)",
+      "Bash(find ~/Downloads/pretendard-main/packages/pretendard/dist/public/static -iname *.otf)",
+      "Bash(python3:*)"
+    ]
+  }
+}

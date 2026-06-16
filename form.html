@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정보 등록 | 관리자</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      background: #f5f5f5;
+      color: #222;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── 사이드 네비 ── */
+    .sidebar {
+      width: 200px;
+      min-width: 200px;
+      background: #1a1a1a;
+      color: #ccc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .sidebar-logo {
+      padding: 18px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid #333;
+      letter-spacing: -0.3px;
+    }
+    .sidebar-logo span {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: #888;
+      margin-top: 2px;
+      letter-spacing: 0;
+    }
+    .nav-group-label {
+      font-size: 10px;
+      color: #555;
+      padding: 14px 16px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: #2a2a2a; color: #fff; }
+    .nav-item.active { background: #333; color: #fff; border-left: 3px solid #fff; }
+    .nav-item .icon {
+      width: 14px; height: 14px;
+      background: currentColor;
+      border-radius: 2px;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .nav-item.active .icon { opacity: 1; }
+
+    /* ── 메인 영역 ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #888;
+      font-size: 12px;
+    }
+    .breadcrumb .sep { color: #ccc; }
+    .breadcrumb .current { color: #222; font-weight: 600; }
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #666;
+      font-size: 12px;
+    }
+    .avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #ddd;
+      border: 1px solid #ccc;
+    }
+
+    /* 페이지 컨텐츠 */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px 40px;
+    }
+
+    /* 페이지 타이틀 */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-new {
+      font-size: 10px;
+      background: #222;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    /* 탭 */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 8px 18px;
+      font-size: 12.5px;
+      color: #888;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tab.active {
+      color: #111;
+      font-weight: 600;
+      border-bottom-color: #111;
+    }
+
+    /* 섹션 카드 */
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px; height: 13px;
+      background: #333;
+      border-radius: 1px;
+    }
+    .required-note {
+      font-size: 11px;
+      color: #999;
+    }
+    .required-note em { color: #555; font-style: normal; }
+
+    /* 폼 테이블 */
+    .form-table {
+      min-width: 620px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .form-table tr { border-bottom: 1px solid #f0f0f0; }
+    .form-table tr:last-child { border-bottom: none; }
+    .form-table th {
+      width: 160px;
+      background: #fafafa;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 500;
+      font-size: 12.5px;
+      color: #444;
+      vertical-align: top;
+      border-right: 1px solid #f0f0f0;
+      white-space: nowrap;
+    }
+    .form-table th .req {
+      color: #555;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+    .form-table td {
+      padding: 10px 16px;
+      vertical-align: top;
+    }
+
+    /* 인풋 */
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      border: 1px solid #d0d0d0;
+      border-radius: 3px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: #222;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #555;
+    }
+    input[type="text"].full,
+    input[type="email"].full,
+    input[type="tel"].full,
+    input[type="number"].full,
+    select.full { width: 100%; }
+    input[type="text"].md { width: 260px; }
+    input[type="text"].sm { width: 140px; }
+    input[type="number"].sm { width: 100px; }
+    input[type="date"].md { width: 160px; }
+    select.md { width: 180px; }
+    select.sm { width: 120px; }
+    textarea { width: 100%; resize: vertical; line-height: 1.6; }
+
+    input[disabled], select[disabled], textarea[disabled] {
+      background: #f8f8f8;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field-hint {
+      font-size: 11.5px;
+      color: #999;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    /* 라디오 / 체크박스 */
+    .radio-group, .check-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .radio-group label, .check-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #333;
+    }
+    input[type="radio"], input[type="checkbox"] {
+      accent-color: #333;
+      width: 14px; height: 14px;
+      cursor: pointer;
+    }
+
+    /* 태그 입력 */
+    .tag-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f0f0f0;
+      border: 1px solid #d8d8d8;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 12px;
+      color: #444;
+    }
+    .tag-del {
+      cursor: pointer;
+      color: #aaa;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* 파일 업로드 */
+    .upload-area {
+      border: 1px dashed #bbb;
+      border-radius: 4px;
+      padding: 20px;
+      text-align: center;
+      background: #fafafa;
+      cursor: pointer;
+    }
+    .upload-area:hover { border-color: #888; background: #f5f5f5; }
+    .upload-icon {
+      font-size: 22px;
+      color: #bbb;
+      margin-bottom: 6px;
+    }
+    .upload-text { font-size: 12px; color: #888; }
+    .upload-text strong { color: #555; }
+
+    /* 상태 선택 */
+    .status-select {
+      display: flex;
+      gap: 8px;
+    }
+    .status-btn {
+      padding: 5px 14px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.15s;
+    }
+    .status-btn.active-btn {
+      background: #222;
+      border-color: #222;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* 하단 버튼 */
+    .action-bar {
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .btn-group { display: flex; gap: 8px; }
+    .btn {
+      padding: 8px 22px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+    .btn-primary:hover { background: #333; }
+    .btn-secondary {
+      background: #fff;
+      color: #333;
+      border-color: #bbb;
+    }
+    .btn-secondary:hover { background: #f5f5f5; }
+    .btn-ghost {
+      background: none;
+      color: #888;
+      border-color: transparent;
+    }
+    .btn-ghost:hover { color: #333; }
+
+    /* 분리선 */
+    .divider-label {
+      font-size: 11px;
+      color: #bbb;
+      margin: 0 4px;
+    }
+
+    /* 카운터 */
+    .count-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .count-wrap input { width: 70px; text-align: right; }
+    .count-unit { font-size: 12px; color: #888; }
+
+    /* 롤업 테이블 */
+    /* 가로 스크롤 래퍼 */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll::-webkit-scrollbar { height: 5px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f5f5f5; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+
+    .mini-table {
+      min-width: 680px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .mini-table th {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      padding: 7px 10px;
+      font-weight: 600;
+      color: #444;
+      text-align: center;
+    }
+    .mini-table td {
+      border: 1px solid #e8e8e8;
+      padding: 6px 10px;
+      color: #555;
+      text-align: center;
+    }
+    .mini-table td:first-child { text-align: left; }
+    .mini-table tr:hover td { background: #fafafa; }
+
+    /* 스크롤바 */
+    .content::-webkit-scrollbar { width: 6px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- 사이드바 -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    ADMIN CMS
+    <span>v2.4.1</span>
+  </div>
+  <div class="nav-group-label">콘텐츠</div>
+  <div class="nav-item"><div class="icon"></div> 대시보드</div>
+  <div class="nav-item active"><div class="icon"></div> 정보 관리</div>
+  <div class="nav-item"><div class="icon"></div> 카테고리</div>
+  <div class="nav-item"><div class="icon"></div> 미디어 라이브러리</div>
+  <div class="nav-group-label">운영</div>
+  <div class="nav-item"><div class="icon"></div> 회원 관리</div>
+  <div class="nav-item"><div class="icon"></div> 권한 설정</div>
+  <div class="nav-item"><div class="icon"></div> 통계 / 리포트</div>
+  <div class="nav-group-label">시스템</div>
+  <div class="nav-item"><div class="icon"></div> 설정</div>
+  <div class="nav-item"><div class="icon"></div> 로그</div>
+</aside>
+
+<!-- 메인 -->
+<div class="main">
+  <!-- 상단 바 -->
+  <div class="top-bar">
+    <div class="breadcrumb">
+      <span>정보 관리</span>
+      <span class="sep">›</span>
+      <span>목록</span>
+      <span class="sep">›</span>
+      <span class="current">신규 등록</span>
+    </div>
+    <div class="top-bar-right">
+      <span>관리자</span>
+      <div class="avatar"></div>
+    </div>
+  </div>
+
+  <!-- 본문 -->
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">
+        정보 등록
+        <span class="badge-new">NEW</span>
+      </div>
+      <div style="font-size:11.5px; color:#aaa;">* 필수 항목</div>
+    </div>
+
+    <!-- 탭 -->
+    <div class="tab-bar">
+      <div class="tab active">기본 정보</div>
+      <div class="tab">상세 내용</div>
+      <div class="tab">이미지 / 파일</div>
+      <div class="tab">고급 설정</div>
+    </div>
+
+    <!-- ① 기본 정보 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">기본 정보</div>
+        <div class="required-note"><em>*</em> 표시 항목은 필수 입력</div>
+      </div>
+      <table class="form-table">
+        <tr>
+          <th>제목 <span class="req">*</span></th>
+          <td>
+            <input type="text" class="full" placeholder="제목을 입력하세요" />
+            <div class="field-hint">최대 100자 이내로 입력해 주세요.</div>
+          </td>
+        </tr>
+        <tr>
+          <th>분류 <span class="req">*</span></th>
+          <td>
+            <div class="field-row">
+              <select class="md">
+                <option value="">대분류 선택</option>
+                <option>공지사항</option>
+                <option>이벤트</option>
+                <option>상품</option>
+                <option>파트너</option>
+              </select>
+              <select class="md">
+                <option value="">중분류 선택</option>
+                <option>일반</option>
+                <option>프리미엄</option>
+                <option>한정</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>작성자 <span class="req">*</span></th>
+          <td>
+            <div class="field-row">
+              <input type="text" class="md" value="홍길동" disabled />
+              <input type="text" class="md" placeholder="소속 부서" />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>노출 상태 <span class="req">*</span></th>
+          <td>
+            <div class="status-select">
+              <button class="status-btn active-btn">노출</button>
+              <button class="status-btn">비노출</button>
+              <button class="status-btn">예약</button>
+              <button class="status-btn">임시저장</button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>노출 기간</th>
+          <td>
+            <div class="field-row">
+              <input type="date" class="md" value="2026-04-15" />
+              <span class="divider-label">~</span>
+              <input type="date" class="md" value="2026-12-31" />
+              <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#666;cursor:pointer;">
+                <input type="checkbox" /> 종료일 없음
+              </label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>태그</th>
+          <td>
+            <div class="tag-list">
+              <div class="tag">한국형<span class="tag-del">×</span></div>
+              <div class="tag">CMS<span class="tag-del">×</span></div>
+              <div class="tag">관리자<span class="tag-del">×</span></div>
+              <input type="text" class="sm" placeholder="태그 추가 후 Enter" />
+            </div>
+            <div class="field-hint">쉼표(,) 또는 Enter로 구분하여 입력하세요.</div>
+          </td>
+        </tr>
+        <tr>
+          <th>메모</th>
+          <td>
+            <textarea rows="3" placeholder="내부용 메모를 입력하세요 (외부 노출 안됨)"></textarea>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ② 연락처 / 담당자 정보 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">담당자 정보</div>
+      </div>
+      <table class="form-table">
+        <tr>
+          <th>담당자명 <span class="req">*</span></th>
+          <td>
+            <div class="field-row">
+              <input type="text" class="sm" placeholder="성" />
+              <input type="text" class="sm" placeholder="이름" />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>이메일 <span class="req">*</span></th>
+          <td>
+            <div class="field-row">
+              <input type="email" class="md" placeholder="example@domain.com" />
+              <select class="sm">
+                <option>직접입력</option>
+                <option>gmail.com</option>
+                <option>naver.com</option>
+                <option>kakao.com</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>연락처 <span class="req">*</span></th>
+          <td>
+            <div class="field-row">
+              <select class="sm">
+                <option>010</option>
+                <option>02</option>
+                <option>031</option>
+                <option>032</option>
+              </select>
+              <span class="divider-label">-</span>
+              <input type="text" class="sm" placeholder="0000" maxlength="4" />
+              <span class="divider-label">-</span>
+              <input type="text" class="sm" placeholder="0000" maxlength="4" />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>수신 동의</th>
+          <td>
+            <div class="check-group">
+              <label><input type="checkbox" checked /> 이메일 수신</label>
+              <label><input type="checkbox" checked /> SMS 수신</label>
+              <label><input type="checkbox" /> 카카오 알림톡</label>
+              <label><input type="checkbox" /> 야간 수신 허용</label>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ③ 수량 / 수치 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">수량 및 조건</div>
+      </div>
+      <table class="form-table">
+        <tr>
+          <th>정원 / 수량</th>
+          <td>
+            <div class="count-wrap">
+              <input type="number" class="sm" value="100" min="0" />
+              <span class="count-unit">명 (최대)</span>
+            </div>
+            <div class="field-hint">0 입력 시 무제한으로 처리됩니다.</div>
+          </td>
+        </tr>
+        <tr>
+          <th>우선순위</th>
+          <td>
+            <div class="field-row">
+              <input type="number" class="sm" value="0" min="0" max="999" />
+              <span class="count-unit">높을수록 먼저 노출</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>노출 채널 <span class="req">*</span></th>
+          <td>
+            <div class="check-group">
+              <label><input type="checkbox" checked /> PC 웹</label>
+              <label><input type="checkbox" checked /> 모바일 웹</label>
+              <label><input type="checkbox" /> iOS 앱</label>
+              <label><input type="checkbox" /> Android 앱</label>
+              <label><input type="checkbox" /> 카카오채널</label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>대상 구분 <span class="req">*</span></th>
+          <td>
+            <div class="radio-group">
+              <label><input type="radio" name="target" checked /> 전체</label>
+              <label><input type="radio" name="target" /> 회원 전용</label>
+              <label><input type="radio" name="target" /> 비회원 전용</label>
+              <label><input type="radio" name="target" /> 관리자 전용</label>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ④ 파일 첨부 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">이미지 / 첨부파일</div>
+      </div>
+      <table class="form-table">
+        <tr>
+          <th>대표 이미지</th>
+          <td>
+            <div class="upload-area" style="max-width:340px;">
+              <div class="upload-icon">↑</div>
+              <div class="upload-text">
+                파일을 끌어다 놓거나 <strong>클릭하여 업로드</strong>
+              </div>
+              <div class="upload-text" style="margin-top:4px;">JPG, PNG, WEBP · 최대 5MB</div>
+            </div>
+            <div class="field-hint">권장 사이즈: 1200 × 628px (16:9 비율)</div>
+          </td>
+        </tr>
+        <tr>
+          <th>첨부파일</th>
+          <td>
+            <div class="upload-area" style="max-width:460px; padding:14px;">
+              <div class="upload-text"><strong>파일 선택</strong> 또는 끌어다 놓기</div>
+              <div class="upload-text" style="margin-top:3px;">PDF, XLSX, DOCX · 파일당 최대 20MB · 최대 5개</div>
+            </div>
+            <div class="field-hint">등록된 파일: 없음</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ⑤ 연결 정보 미리보기 테이블 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">연결 항목</div>
+        <button class="btn btn-secondary" style="padding:5px 12px;font-size:12px;">+ 항목 추가</button>
+      </div>
+      <div style="padding:0 0 4px;">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">NO</th>
+              <th>항목명</th>
+              <th>유형</th>
+              <th>상태</th>
+              <th>등록일</th>
+              <th style="width:80px;">관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>샘플 연결 항목 A</td>
+              <td>자동</td>
+              <td>활성</td>
+              <td>2026-04-01</td>
+              <td><span style="color:#888;cursor:pointer;">수정</span> · <span style="color:#bbb;cursor:pointer;">삭제</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>샘플 연결 항목 B</td>
+              <td>수동</td>
+              <td>비활성</td>
+              <td>2026-03-22</td>
+              <td><span style="color:#888;cursor:pointer;">수정</span> · <span style="color:#bbb;cursor:pointer;">삭제</span></td>
+            </tr>
+            <tr>
+              <td colspan="6" style="text-align:center;color:#bbb;padding:16px;font-size:12px;">추가 항목을 등록하려면 위의 '+ 항목 추가' 버튼을 클릭하세요.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- 하단 액션바 -->
+  <div class="action-bar">
+    <div>
+      <button class="btn btn-ghost">← 목록으로</button>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary">미리보기</button>
+      <button class="btn btn-secondary">임시저장</button>
+      <button class="btn btn-primary">등록 완료</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 모든 table을 가로 스크롤 래퍼로 자동 감싸기
+  document.querySelectorAll('table').forEach(t => {
+    if (t.closest('.table-scroll')) return;
+    const w = document.createElement('div');
+    w.className = 'table-scroll';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
+</script>
+</body>
+</html>

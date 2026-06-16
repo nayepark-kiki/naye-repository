@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>실시간 모니터링 | 관리자</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      background: #f0f0f0;
+      color: #222;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── 사이드 네비 ── */
+    .sidebar {
+      width: 200px;
+      min-width: 200px;
+      background: #1a1a1a;
+      color: #ccc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .sidebar-logo {
+      padding: 18px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid #333;
+    }
+    .sidebar-logo span {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: #888;
+      margin-top: 2px;
+    }
+    .nav-group-label {
+      font-size: 10px;
+      color: #555;
+      padding: 14px 16px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .nav-item:hover { background: #2a2a2a; color: #fff; }
+    .nav-item.active { background: #333; color: #fff; border-left: 3px solid #fff; }
+    .nav-item .icon {
+      width: 14px; height: 14px;
+      background: currentColor;
+      border-radius: 2px;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .nav-item.active .icon { opacity: 1; }
+
+    /* ── 메인 ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* 상단 바 */
+    .top-bar {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2e2e2e;
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .page-title-bar {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    /* WS 연결 상태 */
+    .ws-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #888;
+    }
+    .ws-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #555;
+      flex-shrink: 0;
+    }
+    .ws-dot.connected {
+      background: #6fcf6f;
+      box-shadow: 0 0 0 3px rgba(111,207,111,0.25);
+      animation: pulse 2s infinite;
+    }
+    .ws-dot.connecting {
+      background: #e0b840;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(111,207,111,0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(111,207,111,0.08); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .ws-label { color: #aaa; }
+    .ws-label.connected { color: #8edb8e; }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .top-clock {
+      font-size: 12.5px;
+      color: #666;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+    .avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #333;
+      border: 1px solid #444;
+    }
+
+    /* 컨트롤 바 */
+    .ctrl-bar {
+      background: #242424;
+      border-bottom: 1px solid #2e2e2e;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .ctrl-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #3a3a3a;
+      background: #2e2e2e;
+      color: #aaa;
+      transition: all 0.15s;
+    }
+    .ctrl-btn:hover { background: #383838; color: #ddd; }
+    .ctrl-btn.active { background: #333; color: #fff; border-color: #555; }
+    .ctrl-btn .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #6fcf6f;
+    }
+    .ctrl-btn .dot.paused { background: #e0b840; }
+    .ctrl-sep { width: 1px; height: 20px; background: #333; }
+    .filter-select {
+      background: #2e2e2e;
+      border: 1px solid #3a3a3a;
+      color: #aaa;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .filter-select:focus { border-color: #555; }
+    .ctrl-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .event-count {
+      font-size: 11.5px;
+      color: #666;
+    }
+    .event-count strong { color: #aaa; }
+
+    /* 본문 그리드 */
+    .body-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      grid-template-rows: 1fr;
+      overflow: hidden;
+      gap: 0;
+      background: #e9e9e9;
+    }
+
+    /* 좌: 로그 스트림 */
+    .log-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #e9e9e9;
+      padding: 16px 16px 16px 20px;
+      gap: 12px;
+    }
+
+    /* 수치 카드 행 */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .metric-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .metric-label { font-size: 11px; color: #999; margin-bottom: 4px; }
+    .metric-value { font-size: 22px; font-weight: 700; color: #111; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-size: 11px; color: #bbb; margin-top: 3px; }
+    .metric-live { font-size: 11px; color: #7cc97c; margin-top: 3px; font-weight: 500; }
+
+    /* 이벤트 로그 영역 */
+    .log-stream-wrap {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* 로그 행 가로 스크롤 영역 */
+    .log-scroll-area {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .log-scroll-area::-webkit-scrollbar { width: 5px; height: 6px; }
+    .log-scroll-area::-webkit-scrollbar-track { background: #f5f5f5; }
+    .log-scroll-area::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+    .log-stream-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .log-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .log-title::before {
+      content: '';
+      width: 3px; height: 12px;
+      background: #333;
+      border-radius: 1px;
+      display: inline-block;
+    }
+    .log-badge {
+      background: #111;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 500;
+      animation: badge-pop 0.3s ease;
+    }
+    @keyframes badge-pop {
+      0% { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+    .log-stream {
+      flex: 1;
+      padding: 8px 0;
+    }
+
+    /* 로그 아이템 */
+    .log-item {
+      display: grid;
+      grid-template-columns: 82px 70px 90px 320px 80px;
+      width: max-content;
+      min-width: 100%;
+      align-items: center;
+      gap: 0;
+      padding: 7px 16px;
+      border-bottom: 1px solid #f8f8f8;
+      font-size: 12px;
+      transition: background 0.15s;
+      animation: slide-in 0.25s ease;
+    }
+    .log-item:hover { background: #fafafa; }
+    .log-item.new { background: #f5f9f5; animation: highlight 1.5s ease forwards; }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes highlight {
+      0%   { background: #e8f5e8; }
+      100% { background: transparent; }
+    }
+    .log-time { color: #bbb; font-variant-numeric: tabular-nums; font-size: 11px; }
+    .log-type-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .type-connect    { background: #e8f5e8; color: #4a9e4a; }
+    .type-disconnect { background: #f5e8e8; color: #a04a4a; }
+    .type-message    { background: #eef2ff; color: #4a5ab0; }
+    .type-error      { background: #fff3e0; color: #b06a1a; }
+    .type-system     { background: #f0f0f0; color: #888; }
+    .log-source { color: #aaa; font-size: 11px; }
+    .log-msg { color: #444; white-space: nowrap; }
+    .log-latency { color: #bbb; font-size: 11px; text-align: right; }
+
+    /* 로그 헤더 */
+    .log-header-row {
+      display: grid;
+      grid-template-columns: 82px 70px 90px 320px 80px;
+      width: max-content;
+      min-width: 100%;
+      padding: 5px 16px 6px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fafafa;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .log-col-label { font-size: 11px; color: #bbb; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* 우: 사이드 패널 */
+    .right-panel {
+      border-left: 2px solid #c8c8c8;
+      background: #dcdcdc;
+      overflow-y: auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .right-panel::-webkit-scrollbar { width: 4px; }
+    .right-panel::-webkit-scrollbar-track { background: transparent; }
+    .right-panel::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 3px; }
+
+    .panel-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #999;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding-bottom: 4px;
+    }
+    .panel-card {
+      background: #fff;
+      border: 1px solid #d8d8d8;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .panel-card-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fafafa;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 연결 클라이언트 목록 */
+    .client-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .client-item:last-child { border-bottom: none; }
+    .client-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .client-dot.active { background: #6fcf6f; animation: pulse 2s infinite; }
+    .client-dot.idle { background: #e0b840; }
+    .client-dot.closed { background: #ccc; }
+    .client-info { flex: 1; min-width: 0; }
+    .client-id { font-size: 12px; font-weight: 600; color: #333; }
+    .client-meta { font-size: 11px; color: #bbb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .client-duration { font-size: 11px; color: #aaa; white-space: nowrap; }
+
+    /* 채널 현황 */
+    .channel-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid #f5f5f5;
+      gap: 10px;
+    }
+    .channel-item:last-child { border-bottom: none; }
+    .channel-name { font-size: 12.5px; color: #333; flex: 1; }
+    .channel-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+      background: #f0f0f0;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* 처리량 미니 차트 */
+    .mini-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 36px;
+      padding: 8px 14px 10px;
+    }
+    .bar {
+      flex: 1;
+      background: #d8d8d8;
+      border-radius: 2px 2px 0 0;
+      min-height: 3px;
+      transition: height 0.4s ease;
+    }
+    .bar.active { background: #555; }
+    .bar.latest { background: #222; }
+
+    /* 오류 현황 */
+    .error-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .error-item:last-child { border-bottom: none; }
+    .error-dot { width: 7px; height: 7px; border-radius: 50%; background: #c0392b; margin-top: 3px; flex-shrink: 0; }
+    .error-msg { font-size: 12px; color: #444; line-height: 1.5; }
+    .error-time { font-size: 11px; color: #bbb; margin-top: 1px; }
+
+    /* 하단 액션바 */
+    .action-bar {
+      background: #1a1a1a;
+      border-top: 1px solid #2e2e2e;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .action-left { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      padding: 6px 14px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .btn-dark { background: #2e2e2e; color: #aaa; border-color: #3a3a3a; }
+    .btn-dark:hover { background: #383838; color: #ddd; }
+    .btn-white { background: #fff; color: #333; border-color: #bbb; }
+    .btn-white:hover { background: #f5f5f5; }
+    .action-status { font-size: 11.5px; color: #555; display: flex; align-items: center; gap: 8px; }
+    .action-status span { color: #444; }
+  </style>
+</head>
+<body>
+
+<!-- 사이드바 -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    ADMIN CMS
+    <span>v2.4.1</span>
+  </div>
+  <div class="nav-group-label">콘텐츠</div>
+  <div class="nav-item"><div class="icon"></div> 대시보드</div>
+  <div class="nav-item"><div class="icon"></div> 정보 관리</div>
+  <div class="nav-item"><div class="icon"></div> 카테고리</div>
+  <div class="nav-item"><div class="icon"></div> 미디어 라이브러리</div>
+  <div class="nav-group-label">운영</div>
+  <div class="nav-item"><div class="icon"></div> 회원 관리</div>
+  <div class="nav-item"><div class="icon"></div> 권한 설정</div>
+  <div class="nav-item active"><div class="icon"></div> 실시간 모니터링</div>
+  <div class="nav-group-label">시스템</div>
+  <div class="nav-item"><div class="icon"></div> 설정</div>
+  <div class="nav-item"><div class="icon"></div> 로그</div>
+</aside>
+
+<!-- 메인 -->
+<div class="main">
+
+  <!-- 상단 바 (다크) -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="page-title-bar">실시간 WebSocket 모니터링</div>
+      <div class="ws-status">
+        <div class="ws-dot connected" id="wsDot"></div>
+        <span class="ws-label connected" id="wsLabel">CONNECTED</span>
+        <span style="color:#555;">ws://api.admin.local:4200</span>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="top-clock" id="clock">--:--:--</div>
+      <div class="avatar"></div>
+    </div>
+  </div>
+
+  <!-- 컨트롤 바 -->
+  <div class="ctrl-bar">
+    <button class="ctrl-btn active" id="streamBtn">
+      <div class="dot" id="streamDot"></div>
+      <span id="streamBtnLabel">스트림 일시정지</span>
+    </button>
+    <button class="ctrl-btn" onclick="clearLog()">로그 지우기</button>
+    <div class="ctrl-sep"></div>
+    <select class="filter-select" id="typeFilter" onchange="filterChange()">
+      <option value="all">전체 유형</option>
+      <option value="connect">CONNECT</option>
+      <option value="disconnect">DISCONNECT</option>
+      <option value="message">MESSAGE</option>
+      <option value="error">ERROR</option>
+    </select>
+    <select class="filter-select" id="chanFilter">
+      <option value="all">전체 채널</option>
+      <option value="global">/global</option>
+      <option value="orders">/orders</option>
+      <option value="notify">/notify</option>
+      <option value="admin">/admin</option>
+    </select>
+    <div class="ctrl-right">
+      <div class="event-count">수신 이벤트 <strong id="totalCount">0</strong>건 · 오류 <strong id="errCount">0</strong>건</div>
+    </div>
+  </div>
+
+  <!-- 바디 그리드 -->
+  <div class="body-grid">
+
+    <!-- 좌: 로그 패널 -->
+    <div class="log-panel">
+
+      <!-- 수치 요약 -->
+      <div class="metric-row">
+        <div class="metric-card">
+          <div class="metric-label">활성 연결</div>
+          <div class="metric-value" id="metricConn">0</div>
+          <div class="metric-live" id="metricConnSub">연결 중...</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">초당 메시지 (msg/s)</div>
+          <div class="metric-value" id="metricMps">0</div>
+          <div class="metric-sub" id="metricMpsSub">최근 1초</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">누적 메시지</div>
+          <div class="metric-value" id="metricTotal">0</div>
+          <div class="metric-sub">세션 시작 이후</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">평균 레이턴시</div>
+          <div class="metric-value" id="metricLat">—</div>
+          <div class="metric-sub" id="metricLatSub">ms</div>
+        </div>
+      </div>
+
+      <!-- 이벤트 로그 스트림 -->
+      <div class="log-stream-wrap">
+        <div class="log-stream-header">
+          <div class="log-title">이벤트 로그 <span class="log-badge" id="logBadge">0</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="font-size:11.5px;color:#aaa;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="autoScroll" checked style="accent-color:#333;" /> 자동 스크롤
+            </label>
+          </div>
+        </div>
+        <div class="log-scroll-area">
+          <div class="log-header-row">
+            <div class="log-col-label">시각</div>
+            <div class="log-col-label">유형</div>
+            <div class="log-col-label">채널</div>
+            <div class="log-col-label">메시지</div>
+            <div class="log-col-label" style="text-align:right;">레이턴시</div>
+          </div>
+          <div class="log-stream" id="logStream"></div>
+        </div>
+      </div>
+
+    </div><!-- /log-panel -->
+
+    <!-- 우: 사이드 패널 -->
+    <div class="right-panel">
+
+      <div class="panel-label">연결 클라이언트</div>
+      <div class="panel-card">
+        <div class="panel-card-header">
+          활성 세션 <span style="font-size:11px;color:#aaa;" id="sessionCount">0개</span>
+        </div>
+        <div id="clientList">
+          <div style="padding:16px;font-size:12px;color:#ccc;text-align:center;">연결 대기 중...</div>
+        </div>
+      </div>
+
+      <div class="panel-label">채널 현황</div>
+      <div class="panel-card">
+        <div class="panel-card-header">구독 채널</div>
+        <div class="channel-item">
+          <div class="channel-name">/global</div>
+          <div class="channel-count" id="ch-global">0</div>
+        </div>
+        <div class="channel-item">
+          <div class="channel-name">/orders</div>
+          <div class="channel-count" id="ch-orders">0</div>
+        </div>
+        <div class="channel-item">
+          <div class="channel-name">/notify</div>
+          <div class="channel-count" id="ch-notify">0</div>
+        </div>
+        <div class="channel-item">
+          <div class="channel-name">/admin</div>
+          <div class="channel-count" id="ch-admin">0</div>
+        </div>
+      </div>
+
+      <div class="panel-label">처리량 (최근 12s)</div>
+      <div class="panel-card">
+        <div class="mini-chart" id="miniChart">
+          <div class="bar" style="height:20%;"></div>
+          <div class="bar" style="height:30%;"></div>
+          <div class="bar" style="height:15%;"></div>
+          <div class="bar" style="height:50%;"></div>
+          <div class="bar" style="height:40%;"></div>
+          <div class="bar" style="height:60%;"></div>
+          <div class="bar" style="height:35%;"></div>
+          <div class="bar" style="height:70%;"></div>
+          <div class="bar" style="height:55%;"></div>
+          <div class="bar" style="height:45%;"></div>
+          <div class="bar" style="height:80%;"></div>
+          <div class="bar latest" style="height:65%;"></div>
+        </div>
+      </div>
+
+      <div class="panel-label">최근 오류</div>
+      <div class="panel-card" id="errorPanel">
+        <div style="padding:14px;font-size:12px;color:#ccc;text-align:center;">오류 없음</div>
+      </div>
+
+    </div><!-- /right-panel -->
+
+  </div><!-- /body-grid -->
+
+  <!-- 하단 바 -->
+  <div class="action-bar">
+    <div class="action-left">
+      <button class="btn btn-dark">로그 내보내기</button>
+      <button class="btn btn-dark">연결 강제 해제</button>
+    </div>
+    <div class="action-status">
+      업타임 <span id="uptime">00:00:00</span>
+      &nbsp;·&nbsp;
+      서버 <span>api.admin.local:4200</span>
+      &nbsp;·&nbsp;
+      프로토콜 <span>ws / JSON</span>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  /* ──────────────── 상태 ──────────────── */
+  let running = true;
+  let logCount = 0;
+  let errCount = 0;
+  let totalMsg = 0;
+  let recentMsg = 0;   // 최근 1초 메시지 수
+  let sessionStart = Date.now();
+  let clients = [];
+  let barHistory = Array(12).fill(0);
+  let latencies = [];
+
+  const channels = ['/global', '/orders', '/notify', '/admin'];
+  const chanCounts = { global: 0, orders: 0, notify: 0, admin: 0 };
+  const eventTypes = ['connect','message','message','message','message','disconnect','error','system'];
+
+  const msgTemplates = {
+    connect:    ['새 클라이언트 연결됨', '세션 핸드셰이크 완료', '인증 토큰 확인됨'],
+    disconnect: ['클라이언트 정상 종료', '연결 시간 초과로 해제', '세션 만료'],
+    message:    [
+      '{"event":"order.updated","id":#{id},"status":"processing"}',
+      '{"event":"notify.push","target":"all","msg":"배송 시작"}',
+      '{"event":"user.action","uid":#{id},"action":"view"}',
+      '{"event":"inventory.alert","sku":"#{sku}","qty":#{qty}}',
+      '{"type":"ping","ts":#{ts}}',
+      '{"event":"payment.confirmed","orderId":#{id}}',
+    ],
+    error:  ['인증 토큰 만료 — 재연결 필요', '메시지 파싱 실패: invalid JSON', '채널 구독 권한 없음'],
+    system: ['채널 브로드캐스트 완료', '세션 갱신됨', '헬스체크 응답 정상'],
+  };
+
+  /* ──────────────── 시계 ──────────────── */
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('ko-KR', { hour12: false });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  /* ──────────────── 업타임 ──────────────── */
+  function updateUptime() {
+    const s = Math.floor((Date.now() - sessionStart) / 1000);
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    document.getElementById('uptime').textContent = `${h}:${m}:${sec}`;
+  }
+  setInterval(updateUptime, 1000);
+
+  /* ──────────────── 랜덤 유틸 ──────────────── */
+  function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function pick(arr)  { return arr[Math.floor(Math.random() * arr.length)]; }
+  function randId()   { return rand(1000, 9999); }
+  function randSku()  { return 'SKU-' + rand(100, 999); }
+  function clientId() { return 'client_' + Math.random().toString(36).slice(2, 7); }
+  function now() {
+    return new Date().toLocaleTimeString('ko-KR', { hour12: false, hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+
+  /* ──────────────── 클라이언트 관리 ──────────────── */
+  function addClient(id) {
+    const ch = pick(channels);
+    clients.push({ id, channel: ch, connectedAt: Date.now(), status: 'active' });
+    const key = ch.replace('/', '');
+    chanCounts[key] = (chanCounts[key] || 0) + 1;
+    updateClientUI();
+  }
+  function removeClient(id) {
+    const idx = clients.findIndex(c => c.id === id);
+    if (idx !== -1) {
+      const ch = clients[idx].channel.replace('/', '');
+      chanCounts[ch] = Math.max(0, (chanCounts[ch] || 0) - 1);
+      clients.splice(idx, 1);
+      updateClientUI();
+    }
+  }
+  function updateClientUI() {
+    const el = document.getElementById('clientList');
+    document.getElementById('sessionCount').textContent = clients.length + '개';
+    document.getElementById('metricConn').textContent = clients.length;
+    document.getElementById('metricConnSub').textContent = clients.length > 0 ? '활성 세션' : '대기 중';
+
+    if (clients.length === 0) {
+      el.innerHTML = '<div style="padding:16px;font-size:12px;color:#ccc;text-align:center;">연결된 클라이언트 없음</div>';
+    } else {
+      el.innerHTML = clients.slice(-5).reverse().map(c => {
+        const sec = Math.floor((Date.now() - c.connectedAt) / 1000);
+        const dur = sec < 60 ? sec + 's' : Math.floor(sec/60) + 'm ' + (sec%60) + 's';
+        return `
+          <div class="client-item">
+            <div class="client-dot ${c.status}"></div>
+            <div class="client-info">
+              <div class="client-id">${c.id}</div>
+              <div class="client-meta">${c.channel}</div>
+            </div>
+            <div class="client-duration">${dur}</div>
+          </div>`;
+      }).join('');
+    }
+    ['global','orders','notify','admin'].forEach(k => {
+      document.getElementById('ch-' + k).textContent = chanCounts[k] || 0;
+    });
+  }
+
+  /* ──────────────── 로그 추가 ──────────────── */
+  function addLog(type, channel, msg, latency) {
+    const stream = document.getElementById('logStream');
+    logCount++;
+    totalMsg++;
+    recentMsg++;
+    document.getElementById('logBadge').textContent = logCount;
+    document.getElementById('totalCount').textContent = totalMsg;
+    document.getElementById('metricTotal').textContent = totalMsg.toLocaleString();
+
+    const row = document.createElement('div');
+    row.className = 'log-item new';
+    const latStr = latency ? latency + ' ms' : '—';
+    row.innerHTML = `
+      <div class="log-time">${now()}</div>
+      <div><span class="log-type-badge type-${type}">${type.toUpperCase()}</span></div>
+      <div class="log-source">${channel}</div>
+      <div class="log-msg">${msg}</div>
+      <div class="log-latency">${latStr}</div>`;
+    stream.prepend(row);
+
+    // 최대 200줄 유지
+    while (stream.children.length > 200) stream.lastChild.remove();
+
+    const autoScroll = document.getElementById('autoScroll').checked;
+    if (autoScroll) stream.scrollTop = 0;
+  }
+
+  /* ──────────────── 오류 패널 ──────────────── */
+  const errors = [];
+  function addError(msg) {
+    errCount++;
+    document.getElementById('errCount').textContent = errCount;
+    errors.unshift({ msg, time: now() });
+    if (errors.length > 3) errors.pop();
+    const el = document.getElementById('errorPanel');
+    el.innerHTML = errors.map(e => `
+      <div class="error-item">
+        <div class="error-dot"></div>
+        <div>
+          <div class="error-msg">${e.msg}</div>
+          <div class="error-time">${e.time}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ──────────────── 미니 차트 ──────────────── */
+  function updateChart() {
+    barHistory.push(recentMsg);
+    barHistory.shift();
+    recentMsg = 0;
+    const max = Math.max(...barHistory, 1);
+    const bars = document.getElementById('miniChart').querySelectorAll('.bar');
+    bars.forEach((b, i) => {
+      b.style.height = Math.round((barHistory[i] / max) * 100) + '%';
+      b.className = 'bar' + (i === 11 ? ' latest' : i > 7 ? ' active' : '');
+    });
+  }
+  setInterval(updateChart, 1000);
+
+  /* ──────────────── msg/s & 레이턴시 ──────────────── */
+  setInterval(() => {
+    document.getElementById('metricMps').textContent = recentMsg;
+    if (latencies.length > 0) {
+      const avg = Math.round(latencies.reduce((a,b) => a+b, 0) / latencies.length);
+      document.getElementById('metricLat').textContent = avg;
+      document.getElementById('metricLatSub').textContent = 'ms 평균';
+      latencies = [];
+    }
+  }, 1000);
+
+  /* ──────────────── 이벤트 시뮬레이션 ──────────────── */
+  function generateEvent() {
+    if (!running) return;
+
+    const type = pick(eventTypes);
+    const channel = pick(channels);
+    let msg = '';
+    const latency = rand(4, 180);
+    latencies.push(latency);
+
+    if (type === 'connect') {
+      const id = clientId();
+      msg = pick(msgTemplates.connect) + ' (' + id + ')';
+      addClient(id);
+    } else if (type === 'disconnect') {
+      const alive = clients.filter(c => c.status === 'active');
+      if (alive.length > 0) {
+        const c = pick(alive);
+        msg = pick(msgTemplates.disconnect) + ' (' + c.id + ')';
+        removeClient(c.id);
+      } else {
+        msg = pick(msgTemplates.disconnect);
+      }
+    } else if (type === 'error') {
+      msg = pick(msgTemplates.error);
+      addError(msg);
+    } else {
+      const tmpl = pick(msgTemplates[type] || msgTemplates.message);
+      msg = tmpl
+        .replace('#{id}', randId())
+        .replace('#{sku}', randSku())
+        .replace('#{qty}', rand(1, 50))
+        .replace('#{ts}', Date.now());
+    }
+
+    addLog(type, channel, msg, latency);
+  }
+
+  /* ──────────────── 인터벌 (불규칙) ──────────────── */
+  function scheduleNext() {
+    const delay = rand(300, 1400);
+    setTimeout(() => { generateEvent(); scheduleNext(); }, delay);
+  }
+
+  // 초기 연결 이벤트 시뮬레이션
+  setTimeout(() => {
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        const id = clientId();
+        addLog('connect', '/global', '새 클라이언트 연결됨 (' + id + ')', rand(10, 40));
+        addClient(id);
+      }, i * 400);
+    }
+    setTimeout(scheduleNext, 1300);
+  }, 600);
+
+  /* ──────────────── 스트림 일시정지 ──────────────── */
+  document.getElementById('streamBtn').addEventListener('click', function() {
+    running = !running;
+    this.classList.toggle('active', running);
+    document.getElementById('streamDot').className = 'dot' + (running ? '' : ' paused');
+    document.getElementById('streamBtnLabel').textContent = running ? '스트림 일시정지' : '스트림 재개';
+  });
+
+  /* ──────────────── 로그 지우기 ──────────────── */
+  function clearLog() {
+    document.getElementById('logStream').innerHTML = '';
+    logCount = 0;
+    document.getElementById('logBadge').textContent = '0';
+  }
+</script>
+</body>
+</html>

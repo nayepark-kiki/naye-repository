@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tab Component — Base UI Kit</title>
+
+  <!-- Pretendard CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tab Component -->
+  <link rel="stylesheet" href="tab.css" />
+
+  <style>
+    /* =====================================================
+       Preview-only styles  (tab.css에는 포함되지 않음)
+       ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: #fafafa;
+      color: #111;
+      padding: 40px 24px 80px;
+    }
+
+    /* 페이지 헤더 */
+    .page-header {
+      max-width: 960px;
+      margin: 0 auto 56px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .page-header p  { font-size: 15px; color: #666; }
+    .page-header a  { color: #404040; }
+
+    /* 섹션 */
+    .section {
+      max-width: 960px;
+      margin: 0 auto 64px;
+    }
+    .section__title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 24px;
+    }
+
+    /* 상태 그리드 */
+    .state-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px 0;
+    }
+    .state-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 160px;
+    }
+    .state-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+
+    /* 상태 시뮬레이션용 클래스 (preview only) */
+    .sim-hover:not(.is-active):not(.is-disabled) {
+      color: var(--tab-c-text-hover) !important;
+      border-bottom-color: var(--tab-c-border-hover) !important;
+    }
+    .sim-focus {
+      outline: 2px solid var(--tab-c-focus-ring) !important;
+      outline-offset: 2px !important;
+      border-radius: 2px !important;
+    }
+
+    /* 탭셋 미리보기 래퍼 */
+    .tabset-demo {
+      background: #fff;
+      border: 1px solid #ebebeb;
+      border-radius: 8px;
+      padding: 32px 28px;
+      margin-bottom: 16px;
+    }
+    .tabset-demo + .tabset-demo { margin-top: 16px; }
+    .tabset-demo__label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bbb;
+      letter-spacing: 0.6px;
+      margin-bottom: 20px;
+    }
+
+    /* 색상 토큰 행 */
+    .token-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .token-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #ebebeb;
+      border-radius: 6px;
+      padding: 8px 14px;
+    }
+    .token-chip__swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,.08);
+      flex-shrink: 0;
+    }
+    .token-chip__name  { font-size: 12px; font-weight: 700; color: #111; }
+    .token-chip__value { font-size: 11px; color: #999; font-family: monospace; }
+
+    /* SVG 아이콘 헬퍼 */
+    .icon-drone, .icon-map, .icon-chart, .icon-settings,
+    .icon-bell, .icon-user {
+      display: contents;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 24px 16px 60px; }
+      .state-grid { gap: 24px 0; }
+      .state-cell { min-width: 120px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ================================================
+     PAGE HEADER
+     ================================================ -->
+<header class="page-header">
+  <h1>Tab Component</h1>
+  <p>
+    Base UI Kit – Web Dashboard &nbsp;/&nbsp;
+    <a href="https://www.figma.com/design/gKmHF8aUnBa30z5UnaJywq/" target="_blank">Figma 파일 열기 ↗</a>
+  </p>
+</header>
+
+
+<!-- ================================================
+     SECTION 0 — Design Tokens
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Design Tokens</p>
+  <div class="token-grid">
+    <div class="token-chip">
+      <div class="token-chip__swatch" style="background:#111111;"></div>
+      <div>
+        <div class="token-chip__name">gray/100</div>
+        <div class="token-chip__value">#111111</div>
+      </div>
+    </div>
+    <div class="token-chip">
+      <div class="token-chip__swatch" style="background:#404040;"></div>
+      <div>
+        <div class="token-chip__name">gray/80</div>
+        <div class="token-chip__value">#404040</div>
+      </div>
+    </div>
+    <div class="token-chip">
+      <div class="token-chip__swatch" style="background:#999999;"></div>
+      <div>
+        <div class="token-chip__name">gray/50</div>
+        <div class="token-chip__value">#999999</div>
+      </div>
+    </div>
+    <div class="token-chip">
+      <div class="token-chip__swatch" style="background:#cccccc;"></div>
+      <div>
+        <div class="token-chip__name">gray/30</div>
+        <div class="token-chip__value">#cccccc</div>
+      </div>
+    </div>
+    <div class="token-chip">
+      <div class="token-chip__swatch" style="background:#e8e8e8;"></div>
+      <div>
+        <div class="token-chip__name">badge/bg-default</div>
+        <div class="token-chip__value">#e8e8e8</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     SECTION 1 — Tab Item States (텍스트만)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Tab Item — Label Only · All States</p>
+  <div class="state-grid">
+
+    <div class="state-cell">
+      <span class="state-label">Default</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false">
+          <span class="tab-item__label">탭 레이블</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Hover</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-hover" role="tab" aria-selected="false">
+          <span class="tab-item__label">탭 레이블</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Active</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item is-active" role="tab" aria-selected="true">
+          <span class="tab-item__label">탭 레이블</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Focus</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-focus" role="tab" aria-selected="false" tabindex="-1">
+          <span class="tab-item__label">탭 레이블</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Disabled</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false" disabled>
+          <span class="tab-item__label">탭 레이블</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================
+     SECTION 2 — Tab Item States (아이콘 + 텍스트)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Tab Item — Icon + Label · All States</p>
+  <div class="state-grid">
+
+    <div class="state-cell">
+      <span class="state-label">Default</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false">
+          <span class="tab-item__icon"><!-- drone --><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+          <span class="tab-item__label">기체 관리</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Hover</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-hover" role="tab" aria-selected="false">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+          <span class="tab-item__label">기체 관리</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Active</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item is-active" role="tab" aria-selected="true">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+          <span class="tab-item__label">기체 관리</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Focus</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-focus" role="tab" aria-selected="false" tabindex="-1">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+          <span class="tab-item__label">기체 관리</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Disabled</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false" disabled>
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+          <span class="tab-item__label">기체 관리</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================
+     SECTION 3 — Tab Item States (아이콘 + 텍스트 + 배지)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Tab Item — Icon + Label + Badge · All States</p>
+  <div class="state-grid">
+
+    <div class="state-cell">
+      <span class="state-label">Default</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+          <span class="tab-item__label">맵 관리</span>
+          <span class="tab-item__badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Hover</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-hover" role="tab" aria-selected="false">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+          <span class="tab-item__label">맵 관리</span>
+          <span class="tab-item__badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Active</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item is-active" role="tab" aria-selected="true">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+          <span class="tab-item__label">맵 관리</span>
+          <span class="tab-item__badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Focus</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-focus" role="tab" aria-selected="false" tabindex="-1">
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+          <span class="tab-item__label">맵 관리</span>
+          <span class="tab-item__badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Disabled</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false" disabled>
+          <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+          <span class="tab-item__label">맵 관리</span>
+          <span class="tab-item__badge">3</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================
+     SECTION 4 — Tab Item States (텍스트 + 배지)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Tab Item — Label + Badge · All States</p>
+  <div class="state-grid">
+
+    <div class="state-cell">
+      <span class="state-label">Default</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false">
+          <span class="tab-item__label">알림</span>
+          <span class="tab-item__badge">12</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Hover</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-hover" role="tab" aria-selected="false">
+          <span class="tab-item__label">알림</span>
+          <span class="tab-item__badge">12</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Active</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item is-active" role="tab" aria-selected="true">
+          <span class="tab-item__label">알림</span>
+          <span class="tab-item__badge">12</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Focus</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item sim-focus" role="tab" aria-selected="false" tabindex="-1">
+          <span class="tab-item__label">알림</span>
+          <span class="tab-item__badge">12</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="state-cell">
+      <span class="state-label">Disabled</span>
+      <div class="tab-set" style="width:auto; border-bottom:none;">
+        <button class="tab-item" role="tab" aria-selected="false" disabled>
+          <span class="tab-item__label">알림</span>
+          <span class="tab-item__badge">12</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================================================
+     SECTION 5 — Tab Sets (인터랙티브)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Tab Set — Interactive</p>
+
+  <!-- 2-tab -->
+  <div class="tabset-demo">
+    <p class="tabset-demo__label">2 tabs · Label only</p>
+    <div class="tab-set" role="tablist" aria-label="관리 탭">
+      <button class="tab-item is-active" role="tab" aria-selected="true"  onclick="selectTab(this)">
+        <span class="tab-item__label">기체 관리</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" onclick="selectTab(this)">
+        <span class="tab-item__label">맵 관리</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3-tab with icons -->
+  <div class="tabset-demo">
+    <p class="tabset-demo__label">3 tabs · Icon + Label</p>
+    <div class="tab-set" role="tablist" aria-label="대시보드 탭">
+      <button class="tab-item is-active" role="tab" aria-selected="true"  onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>
+        <span class="tab-item__label">대시보드</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+        <span class="tab-item__label">기체 관리</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+        <span class="tab-item__label">맵 관리</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4-tab with icon + badge + disabled -->
+  <div class="tabset-demo">
+    <p class="tabset-demo__label">4 tabs · Icon + Label + Badge · (disabled 포함)</p>
+    <div class="tab-set" role="tablist" aria-label="시스템 탭">
+      <button class="tab-item is-active" role="tab" aria-selected="true"  onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>
+        <span class="tab-item__label">대시보드</span>
+        <span class="tab-item__badge">2</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></span>
+        <span class="tab-item__label">기체 관리</span>
+        <span class="tab-item__badge">8</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" onclick="selectTab(this)">
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg></span>
+        <span class="tab-item__label">맵 관리</span>
+      </button>
+      <button class="tab-item"           role="tab" aria-selected="false" disabled>
+        <span class="tab-item__icon"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></span>
+        <span class="tab-item__label">설정</span>
+        <span class="tab-item__badge">1</span>
+      </button>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ================================================
+     SECTION 6 — 사용법 (HTML 구조)
+     ================================================ -->
+<section class="section">
+  <p class="section__title">Usage</p>
+  <pre style="background:#fff; border:1px solid #ebebeb; border-radius:8px; padding:24px; font-size:13px; line-height:1.7; overflow-x:auto; color:#333;"><code><span style="color:#999;">/* tab.css 불러오기 */</span>
+&lt;link rel="stylesheet" href="tab.css"&gt;
+
+<span style="color:#999;">/* ── Tab Set (여러 탭) ── */</span>
+&lt;div class="tab-set" role="tablist"&gt;
+
+  &lt;!-- 활성 탭 --&gt;
+  &lt;button class="tab-item is-active" role="tab" aria-selected="true"&gt;
+    &lt;span class="tab-item__icon"&gt;…&lt;/span&gt;
+    &lt;span class="tab-item__label"&gt;기체 관리&lt;/span&gt;
+    &lt;span class="tab-item__badge"&gt;3&lt;/span&gt;
+  &lt;/button&gt;
+
+  &lt;!-- 비활성 탭 --&gt;
+  &lt;button class="tab-item" role="tab" aria-selected="false"&gt;
+    &lt;span class="tab-item__label"&gt;맵 관리&lt;/span&gt;
+  &lt;/button&gt;
+
+  &lt;!-- 비활성(disabled) 탭 --&gt;
+  &lt;button class="tab-item" role="tab" disabled&gt;
+    &lt;span class="tab-item__label"&gt;설정&lt;/span&gt;
+  &lt;/button&gt;
+
+&lt;/div&gt;
+</code></pre>
+</section>
+
+
+<script>
+  /* 탭 클릭 인터랙션 (preview용) */
+  function selectTab(clickedTab) {
+    const tabSet = clickedTab.closest('.tab-set');
+    tabSet.querySelectorAll('.tab-item').forEach(tab => {
+      tab.classList.remove('is-active');
+      tab.setAttribute('aria-selected', 'false');
+    });
+    clickedTab.classList.add('is-active');
+    clickedTab.setAttribute('aria-selected', 'true');
+  }
+</script>
+
+</body>
+</html>

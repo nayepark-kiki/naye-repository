@@ -1,0 +1,234 @@
+/* ============================================================
+   TAB COMPONENT
+   Base UI Kit – Web Dashboard
+   Figma: https://figma.com/design/gKmHF8aUnBa30z5UnaJywq
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   1. Design Tokens (Figma Variables)
+   ---------------------------------------------------------- */
+:root {
+  /* Color — gray scale */
+  --tab-c-text-active:       #111111;   /* gray/100  · 활성 텍스트 */
+  --tab-c-text-hover:        #404040;   /* gray/80   · 호버 텍스트 */
+  --tab-c-text-default:      #999999;   /* gray/50   · 기본 텍스트 */
+  --tab-c-text-disabled:     #cccccc;   /* gray/30   · 비활성 텍스트 */
+  --tab-c-border-active:     #404040;   /* gray/80   · 활성 하단 보더 */
+  --tab-c-border-hover:      #cccccc;   /* gray/30   · 호버 하단 보더 */
+  --tab-c-separator:         #cccccc;   /* gray/30   · 탭바 구분선 */
+
+  /* Color — badge */
+  --tab-c-badge-bg-active:   #111111;   /* 활성 배지 배경 */
+  --tab-c-badge-fg-active:   #ffffff;   /* 활성 배지 텍스트 */
+  --tab-c-badge-bg-default:  #e8e8e8;   /* 기본 배지 배경 */
+  --tab-c-badge-fg-default:  #999999;   /* 기본 배지 텍스트 */
+  --tab-c-badge-bg-disabled: #f0f0f0;   /* 비활성 배지 배경 */
+  --tab-c-badge-fg-disabled: #cccccc;   /* 비활성 배지 텍스트 */
+
+  /* Focus */
+  --tab-c-focus-ring:        #404040;   /* gray/80 */
+
+  /* Typography — Pretendard Bold 24 / 1.5 */
+  --tab-font-family:         'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --tab-font-size:           24px;
+  --tab-font-weight:         700;
+  --tab-line-height:         1.5;
+  --tab-letter-spacing:      0;
+
+  /* Spacing */
+  --tab-px:                  20px;      /* 좌우 패딩 */
+  --tab-pb:                  20px;      /* 하단 패딩 (텍스트 ~ 보더 간격) */
+  --tab-gap:                 8px;       /* 아이콘 ↔ 텍스트 ↔ 배지 간격 */
+
+  /* Size */
+  --tab-border-thickness:    4px;       /* 활성 하단 보더 두께 */
+  --tab-icon-size:           20px;
+
+  /* Badge */
+  --tab-badge-font-size:     12px;
+  --tab-badge-font-weight:   700;
+  --tab-badge-height:        20px;
+  --tab-badge-min-width:     20px;
+  --tab-badge-px:            6px;
+  --tab-badge-radius:        10px;
+
+  /* Motion */
+  --tab-transition:          color 0.15s ease,
+                             border-color 0.15s ease,
+                             opacity 0.15s ease;
+}
+
+/* ----------------------------------------------------------
+   2. Tab Set  (컨테이너)
+   ---------------------------------------------------------- */
+.tab-set {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--tab-c-separator);
+
+  /* 모바일 가로 스크롤 */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;          /* Firefox */
+}
+.tab-set::-webkit-scrollbar {
+  display: none;                  /* Chrome / Safari */
+}
+
+/* ----------------------------------------------------------
+   3. Tab Item  (개별 탭 버튼)
+   ---------------------------------------------------------- */
+.tab-item {
+  /* Reset */
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: var(--tab-border-thickness) solid transparent;
+  margin-bottom: -1px;            /* 구분선과 보더 겹침 처리 */
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+
+  /* Layout */
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--tab-gap);
+  padding: 0 var(--tab-px) var(--tab-pb);
+
+  /* Typography */
+  font-family: var(--tab-font-family);
+  font-size:   var(--tab-font-size);
+  font-weight: var(--tab-font-weight);
+  line-height: var(--tab-line-height);
+  letter-spacing: var(--tab-letter-spacing);
+  white-space: nowrap;
+
+  /* Color & Motion */
+  color: var(--tab-c-text-default);
+  transition: var(--tab-transition);
+}
+
+/* ---- State: Hover ---- */
+.tab-item:hover:not(.is-active):not([aria-selected="true"]):not(:disabled):not(.is-disabled) {
+  color: var(--tab-c-text-hover);
+  border-bottom-color: var(--tab-c-border-hover);
+}
+
+/* ---- State: Active / Selected ---- */
+.tab-item.is-active,
+.tab-item[aria-selected="true"] {
+  color: var(--tab-c-text-active);
+  border-bottom-color: var(--tab-c-border-active);
+}
+
+/* ---- State: Focus (키보드) ---- */
+.tab-item:focus-visible {
+  outline: 2px solid var(--tab-c-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---- State: Disabled ---- */
+.tab-item:disabled,
+.tab-item.is-disabled {
+  color: var(--tab-c-text-disabled);
+  border-bottom-color: transparent;
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* ----------------------------------------------------------
+   4. Tab Item — Icon
+   ---------------------------------------------------------- */
+.tab-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+  flex-shrink: 0;
+  color: inherit;
+}
+.tab-item__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* ----------------------------------------------------------
+   5. Tab Item — Label
+   ---------------------------------------------------------- */
+.tab-item__label {
+  /* 부모(.tab-item) 타이포 상속 */
+}
+
+/* ----------------------------------------------------------
+   6. Tab Item — Badge
+   ---------------------------------------------------------- */
+.tab-item__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height:     var(--tab-badge-height);
+  min-width:  var(--tab-badge-min-width);
+  padding:    0 var(--tab-badge-px);
+  border-radius: var(--tab-badge-radius);
+
+  font-family: var(--tab-font-family);
+  font-size:   var(--tab-badge-font-size);
+  font-weight: var(--tab-badge-font-weight);
+  line-height: 1;
+  letter-spacing: 0;
+
+  /* 기본 (비활성) */
+  background-color: var(--tab-c-badge-bg-default);
+  color:            var(--tab-c-badge-fg-default);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* 배지 — 활성 상태 */
+.tab-item.is-active       .tab-item__badge,
+.tab-item[aria-selected="true"] .tab-item__badge {
+  background-color: var(--tab-c-badge-bg-active);
+  color:            var(--tab-c-badge-fg-active);
+}
+
+/* 배지 — 비활성(disabled) 상태 */
+.tab-item:disabled .tab-item__badge,
+.tab-item.is-disabled .tab-item__badge {
+  background-color: var(--tab-c-badge-bg-disabled);
+  color:            var(--tab-c-badge-fg-disabled);
+}
+
+/* ----------------------------------------------------------
+   7. Responsive
+   ---------------------------------------------------------- */
+
+/* Tablet */
+@media (max-width: 768px) {
+  :root {
+    --tab-font-size:  18px;
+    --tab-px:         16px;
+    --tab-pb:         14px;
+    --tab-icon-size:  18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  :root {
+    --tab-font-size:  15px;
+    --tab-px:         12px;
+    --tab-pb:         12px;
+    --tab-icon-size:  16px;
+    --tab-gap:        6px;
+  }
+}
